@@ -12,11 +12,22 @@
 - **首次运行提示**：程序未购买商业数字签名，首次打开若 Windows 弹出「已保护你的电脑」，点击「更多信息 → 仍要运行」即可。
 - **首次配置**：第一次启动会自动打开「模块」设置页，按自己需要勾选功能即可。
 
-## 界面预览
+## 功能演示
 
-| 收到文件（按收到时间） | 收到文件（按修改时间） | 模块开关设置 |
-|---|---|---|
-| ![收到文件-按收到时间](docs/panel-recv.png) | ![收到文件-按修改时间](docs/panel-sort.png) | ![模块开关设置](docs/settings-modules.png) |
+| 悬浮球展开与拖拽固定 | 收到文件弹窗提醒与排序切换 |
+|---|---|
+| ![悬浮球展开与拖拽固定](docs/demo-ball-pin.gif) | ![收到文件提醒与排序](docs/demo-receive.gif) |
+
+| 缩到任务栏模式 | 拼音全局搜索与 MD / PDF 预览 |
+|---|---|
+| ![缩到任务栏模式](docs/demo-taskbar.gif) | ![全局搜索与文件预览](docs/demo-search-preview.gif) |
+
+<details>
+<summary>查看更多静态截图（模块开关设置）</summary>
+
+![模块开关设置](docs/settings-modules.png)
+
+</details>
 
 ## 主要功能
 
