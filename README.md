@@ -1,5 +1,7 @@
 ﻿# 快速访问（Quick Access）
 
+> 🌐 **产品介绍页**：[https://stevenmillan682-cloud.github.io/quick-access/](https://stevenmillan682-cloud.github.io/quick-access/)
+
 一个轻量级、单文件、零外部依赖的 Windows 桌面悬浮球 + 快捷文件面板工具。用 C# WinForms 编写，只依赖 Windows 10 / 11 自带的 .NET Framework 4，绿色免安装，双击即用。
 
 适合每天和大量项目文件夹、微信/企业微信文件打交道的办公场景。

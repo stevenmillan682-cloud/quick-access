@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快速访问 — 轻量级 Windows 桌面悬浮球与文件面板</title>
+  <meta name="description" content="350 KB 单文件 Windows 桌面悬浮球与快捷文件面板：拖拽固定、微信/企微收件提醒与排序、拼音全局搜索、停留预览 PDF/Markdown、全模块化可扩展。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232563EB'/%3E%3Crect x='25' y='15' width='22' height='28' rx='4' fill='%2393C5FD' fill-opacity='.65'/%3E%3Crect x='17' y='21' width='23' height='29' rx='4' fill='%23FFFFFF'/%3E%3Cpath d='M23 39c1.5-5 5-7 9.5-7v-3.5l6 5.5-6 5.5V36c-3.5 0-6.5 1-9.5 3z' fill='%232563EB'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --fg: #0f172a;
+      --sub: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-ring: rgba(37, 99, 235, 0.16);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.12), 0 8px 20px -8px rgba(37, 99, 235, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle top radial backdrop */
+    .bg-glow {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 540px;
+      background:
+        radial-gradient(60% 70% at 50% 0%, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0.03) 48%, transparent 100%),
+        radial-gradient(40% 50% at 85% 10%, rgba(56, 189, 248, 0.08) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.75);
+    }
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+    .brand svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--sub);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--fg); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff !important;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .nav-cta:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 56px;
+      text-align: center;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      color: var(--sub);
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 50px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--fg);
+      margin-bottom: 18px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 32px;
+      font-size: 16.5px;
+      color: var(--sub);
+      line-height: 1.75;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 26px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.42);
+    }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -4px rgba(37, 99, 235, 0.48);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+    .meta-strip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta-strip svg { width: 15px; height: 15px; color: var(--accent); }
+
+    /* Interactive Demo Showcase */
+    .section { padding: 48px 0 64px; }
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .section-head h2 {
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .section-head p {
+      color: var(--sub);
+      font-size: 15px;
+    }
+
+    .showcase {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      align-items: stretch;
+    }
+    .demo-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .demo-tab {
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      position: relative;
+    }
+    .demo-tab:hover {
+      background: var(--surface-soft);
+    }
+    .demo-tab.active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.24);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+    }
+    .demo-tab-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .demo-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s;
+    }
+    .demo-tab.active .demo-num {
+      background: var(--accent);
+      color: #fff;
+    }
+    .demo-tab h3 {
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--fg);
+    }
+    .demo-tab p {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.55;
+      padding-left: 34px;
+    }
+
+    .demo-stage {
+      background: linear-gradient(180deg, #eff4fb 0%, #f8fafc 100%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 520px;
+      position: relative;
+      overflow: hidden;
+    }
+    .demo-stage img {
+      max-width: 100%;
+      max-height: 490px;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      cursor: zoom-in;
+      transition: opacity 0.2s ease;
+      display: block;
+    }
+    .stage-caption {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Feature Bento Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .card-icon svg { width: 20px; height: 20px; }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 650;
+      margin-bottom: 8px;
+      color: var(--fg);
+    }
+    .card p {
+      font-size: 13.8px;
+      color: var(--sub);
+      line-height: 1.65;
+    }
+
+    /* Bottom CTA */
+    .cta-box {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 55%, #0284c7 100%);
+      border-radius: 22px;
+      padding: 44px 32px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 20px 40px -12px rgba(37, 99, 235, 0.35);
+    }
+    .cta-box h2 {
+      font-size: 26px;
+      font-weight: 750;
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
+    }
+    .cta-box p {
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 15px;
+      margin-bottom: 26px;
+    }
+    .btn-white {
+      background: #fff;
+      color: var(--accent-dark);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+    }
+    .btn-white:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+    }
+    .foot a {
+      color: var(--sub);
+      text-decoration: none;
+      margin-left: 20px;
+    }
+    .foot a:hover { color: var(--accent); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 200;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 90vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 880px) {
+      .showcase { grid-template-columns: 1fr; }
+      .demo-tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .demo-stage { min-height: 360px; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { padding: 52px 0 36px; }
+      .demo-tabs { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .foot { justify-content: center; text-align: center; }
+      .foot a { margin: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="#2563EB"/>
+          <rect x="25" y="15" width="22" height="28" rx="4" fill="#93C5FD" fill-opacity="0.65"/>
+          <rect x="17" y="21" width="23" height="29" rx="4" fill="#FFFFFF"/>
+          <path d="M23 39c1.5-5 5-7 9.5-7v-3.5l6 5.5-6 5.5V36c-3.5 0-6.5 1-9.5 3z" fill="#2563EB"/>
+        </svg>
+        <span>快速访问</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#demos">功能演示</a>
+        <a href="#features">核心模块</a>
+        <a href="https://github.com/stevenmillan682-cloud/quick-access" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="https://github.com/stevenmillan682-cloud/quick-access/releases/download/v1.9.3/QuickAccess_v1.9.3.exe">下载 v1.9.3</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge-pill">
+          <span class="badge-dot"></span>
+          <span>v1.9.3 · Windows 10 / 11 · MIT 开源</span>
+        </div>
+        <h1>桌面上的<span>文件快捷入口</span></h1>
+        <p>
+          只有 350 KB 的单文件桌面悬浮球与快捷面板。把常用文件拖进来固定、自动盯住微信与企业微信新收到的文件、拼音首字母秒搜本机文件，鼠标一停就能预览正文与 PDF。
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/stevenmillan682-cloud/quick-access/releases/download/v1.9.3/QuickAccess_v1.9.3.exe">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            立即下载 QuickAccess_v1.9.3.exe
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/stevenmillan682-cloud/quick-access" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            查看 GitHub 源码
+          </a>
+        </div>
+        <div class="meta-strip">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>350 KB 绿色单文件</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>零外部依赖 · 双击即用</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>全本地运行 · 不联网</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>全模块化自由开关</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>核心场景一览</h2>
+          <p>点击左侧切换不同场景，点击右侧动图可放大查看</p>
+        </div>
+
+        <div class="showcase">
+          <div class="demo-tabs" role="tablist">
+            <button class="demo-tab active" data-src="demo-ball-pin.gif" data-cap="拖拽文件或文件夹到面板即可固定，点悬浮球随时收起" role="tab" aria-selected="true">
+              <div class="demo-tab-top">
+                <span class="demo-num">1</span>
+                <h3>悬浮球展开与拖拽固定</h3>
+              </div>
+              <p>平时安静停靠桌面边缘，点一下滑出面板，把常用文档或项目文件夹直接拖进去固定。</p>
+            </button>
+
+            <button class="demo-tab" data-src="demo-receive.gif" data-cap="自动识别新收文件并弹出卡片提醒，底栏可一键切换按收到/修改时间排序" role="tab" aria-selected="false">
+              <div class="demo-tab-top">
+                <span class="demo-num">2</span>
+                <h3>收到文件提醒与排序</h3>
+              </div>
+              <p>自动监视微信、企业微信和下载目录，命中关键词弹窗提醒，底栏自由切换排序方式。</p>
+            </button>
+
+            <button class="demo-tab" data-src="demo-taskbar.gif" data-cap="右键悬浮球选择「缩到任务栏」，面板从任务栏上方直接弹出" role="tab" aria-selected="false">
+              <div class="demo-tab-top">
+                <span class="demo-num">3</span>
+                <h3>右键缩到任务栏模式</h3>
+              </div>
+              <p>不想在桌面留悬浮球？右键一键嵌入 Windows 任务栏，点击直接从下方展开面板。</p>
+            </button>
+
+            <button class="demo-tab" data-src="demo-search-preview.gif" data-cap="输入拼音首字母秒搜本机文件，鼠标停留即可预览 Markdown 正文与 PDF 页面" role="tab" aria-selected="false">
+              <div class="demo-tab-top">
+                <span class="demo-num">4</span>
+                <h3>拼音全局搜索与文件预览</h3>
+              </div>
+              <p>输入拼音首字母（支持多音字）即时检索，鼠标悬停即可预览 Markdown、Office 与真实 PDF 页面。</p>
+            </button>
+          </div>
+
+          <div class="demo-stage">
+            <img id="stageImg" src="demo-ball-pin.gif" alt="快速访问功能演示" />
+            <div class="stage-caption" id="stageCap">拖拽文件或文件夹到面板即可固定，点悬浮球随时收起</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>模块化设计，按需开启</h2>
+          <p>所有功能均可在「设置 → 模块」中独立开关，右键页签也能快速关闭</p>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>项目文件夹 &amp; 新增文件</h3>
+            <p>指定项目总目录，自动按近期活跃度排列项目，展开直达子文件；新移入或生成的文件在「新增」页签单独提醒。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h3>微信 / 企微收件聚焦</h3>
+            <p>按文件类型、关键词与指定人规则筛出重要文件，支持排除不想看的目录，压缩包支持一键解压到当前位置。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <h3>实时本地全局搜索</h3>
+            <p>自建轻量文件索引，支持中文拼音首字母与多词组合搜索，文件新建、改名、删除秒级同步。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3>零依赖文件预览</h3>
+            <p>PDF 调用 Windows 内置渲染引擎真实翻页，Office/文本直接看正文，压缩包与文件夹以清单方式快速浏览。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </div>
+            <h3>文件对话框快速跳转</h3>
+            <p>在任意软件的「打开 / 另存为」对话框弹出时，点一下资源管理器窗口即可自动切到该目录，告别层层翻找。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+            </div>
+            <h3>C# 插件热扩展</h3>
+            <p>无需重编主程序，把单个 .cs 文件放入 plugins 目录即可扩展新页签、新规则或新预览格式；内置 AGENTS.md，可直接让 AI 帮你写模块。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 8px;">
+      <div class="container">
+        <div class="cta-box">
+          <h2>马上试试，双击即可运行</h2>
+          <p>适用于 Windows 10 / 11，完全免费开源，也可下载源码自行编译与定制。</p>
+          <div class="actions" style="margin-bottom: 0;">
+            <a class="btn btn-white" href="https://github.com/stevenmillan682-cloud/quick-access/releases/download/v1.9.3/QuickAccess_v1.9.3.exe">下载 QuickAccess_v1.9.3.exe</a>
+            <a class="btn btn-ghost" href="https://github.com/stevenmillan682-cloud/quick-access/releases" target="_blank" rel="noopener">全部版本与压缩包</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      <div>快速访问（Quick Access） · 基于 MIT 协议开源</div>
+      <div>
+        <a href="https://github.com/stevenmillan682-cloud/quick-access" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/stevenmillan682-cloud/quick-access/releases" target="_blank" rel="noopener">Releases 下载</a>
+        <a href="https://github.com/stevenmillan682-cloud/quick-access/blob/main/AGENTS.md" target="_blank" rel="noopener">插件与 AI 扩展指南</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightboxImg" src="" alt="放大预览" />
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.demo-tab');
+      var img = document.getElementById('stageImg');
+      var cap = document.getElementById('stageCap');
+      var lb = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lightboxImg');
+
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabs.forEach(function (t) {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          img.style.opacity = '0.25';
+          var nextSrc = btn.getAttribute('data-src');
+          var nextCap = btn.getAttribute('data-cap');
+          setTimeout(function () {
+            img.src = nextSrc;
+            cap.textContent = nextCap;
+            img.style.opacity = '1';
+          }, 120);
+        });
+      });
+
+      img.addEventListener('click', function () {
+        lbImg.src = img.src;
+        lb.classList.add('open');
+        lb.setAttribute('aria-hidden', 'false');
+      });
+      lb.addEventListener('click', function () {
+        lb.classList.remove('open');
+        lb.setAttribute('aria-hidden', 'true');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lb.classList.contains('open')) {
+          lb.classList.remove('open');
+          lb.setAttribute('aria-hidden', 'true');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
