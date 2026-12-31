@@ -18,11 +18,11 @@
       --accent: #2563eb;
       --accent-dark: #1d4ed8;
       --accent-soft: #eff6ff;
-      --accent-ring: rgba(37, 99, 235, 0.16);
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.12), 0 8px 20px -8px rgba(37, 99, 235, 0.08);
-      --radius: 16px;
+      --shadow-md: 0 14px 36px -10px rgba(15, 23, 42, 0.09), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 28px 60px -16px rgba(15, 23, 42, 0.14), 0 10px 24px -10px rgba(37, 99, 235, 0.10);
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,14 +33,13 @@
       color: var(--fg);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
-    /* Subtle top radial backdrop */
     .bg-glow {
       position: fixed;
       inset: 0 0 auto 0;
-      height: 540px;
+      height: 580px;
       background:
         radial-gradient(60% 70% at 50% 0%, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0.03) 48%, transparent 100%),
         radial-gradient(40% 50% at 85% 10%, rgba(56, 189, 248, 0.08) 0%, transparent 100%);
@@ -49,7 +48,7 @@
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 24px;
     }
@@ -59,10 +58,10 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(248, 250, 252, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.75);
+      background: rgba(248, 250, 252, 0.80);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
     }
     .nav {
       height: 64px;
@@ -107,15 +106,28 @@
       font-weight: 600;
       text-decoration: none;
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-      transition: transform 0.15s, background 0.15s;
+      transition: transform 0.18s var(--ease-apple), background 0.15s;
     }
     .nav-cta:hover { background: var(--accent-dark); transform: translateY(-1px); }
 
     /* Hero */
     .hero {
-      padding: 76px 0 56px;
+      padding: 88px 0 72px;
       text-align: center;
     }
+    .hero-anim {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: heroUp 0.8s var(--ease-apple) forwards;
+    }
+    .hero-anim.d2 { animation-delay: 0.08s; }
+    .hero-anim.d3 { animation-delay: 0.16s; }
+    .hero-anim.d4 { animation-delay: 0.24s; }
+    .hero-anim.d5 { animation-delay: 0.32s; }
+    @keyframes heroUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .badge-pill {
       display: inline-flex;
       align-items: center;
@@ -138,12 +150,12 @@
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
     }
     .hero h1 {
-      font-size: clamp(32px, 5vw, 50px);
+      font-size: clamp(34px, 5.4vw, 54px);
       font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.18;
+      letter-spacing: -0.028em;
+      line-height: 1.16;
       color: var(--fg);
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     .hero h1 span {
       background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
@@ -153,8 +165,8 @@
     }
     .hero p {
       max-width: 620px;
-      margin: 0 auto 32px;
-      font-size: 16.5px;
+      margin: 0 auto 34px;
+      font-size: 17px;
       color: var(--sub);
       line-height: 1.75;
     }
@@ -164,7 +176,7 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
     .btn {
       display: inline-flex;
@@ -177,7 +189,7 @@
       font-size: 15px;
       font-weight: 600;
       text-decoration: none;
-      transition: all 0.18s ease;
+      transition: all 0.22s var(--ease-apple);
       cursor: pointer;
     }
     .btn-primary {
@@ -187,8 +199,8 @@
     }
     .btn-primary:hover {
       background: var(--accent-dark);
-      transform: translateY(-1px);
-      box-shadow: 0 12px 24px -4px rgba(37, 99, 235, 0.48);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -4px rgba(37, 99, 235, 0.48);
     }
     .btn-secondary {
       background: var(--surface);
@@ -198,8 +210,9 @@
     }
     .btn-secondary:hover {
       border-color: #cbd5e1;
-      background: #f8fafc;
-      transform: translateY(-1px);
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
     .meta-strip {
       display: inline-flex;
@@ -217,128 +230,227 @@
     }
     .meta-strip svg { width: 15px; height: 15px; color: var(--accent); }
 
-    /* Interactive Demo Showcase */
-    .section { padding: 48px 0 64px; }
+    /* Section Head */
+    .section { padding: 56px 0 72px; }
     .section-head {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 48px;
     }
     .section-head h2 {
-      font-size: 28px;
+      font-size: clamp(26px, 3.6vw, 36px);
       font-weight: 750;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.022em;
       margin-bottom: 10px;
     }
     .section-head p {
       color: var(--sub);
-      font-size: 15px;
+      font-size: 15.5px;
     }
 
-    .showcase {
+    /* =======================================================
+       Apple-style Scrollytelling Showcase
+       ======================================================= */
+    .story-wrap {
       display: grid;
-      grid-template-columns: 330px 1fr;
-      gap: 24px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: var(--shadow-lg);
-      align-items: stretch;
-    }
-    .demo-tabs {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .demo-tab {
-      text-align: left;
-      border: 1px solid transparent;
-      background: transparent;
-      border-radius: 14px;
-      padding: 16px 18px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      font-family: inherit;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      gap: 48px;
+      align-items: start;
       position: relative;
     }
-    .demo-tab:hover {
-      background: var(--surface-soft);
+
+    /* Left scrolling narrative + vertical progress rail */
+    .story-rail-wrap {
+      position: relative;
+      padding-left: 26px;
     }
-    .demo-tab.active {
-      background: var(--accent-soft);
-      border-color: rgba(37, 99, 235, 0.24);
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+    .story-rail-bg {
+      position: absolute;
+      left: 4px;
+      top: 10vh;
+      bottom: 10vh;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--line);
+      overflow: hidden;
     }
-    .demo-tab-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-    .demo-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--surface-soft);
-      color: var(--sub);
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.18s;
-    }
-    .demo-tab.active .demo-num {
-      background: var(--accent);
-      color: #fff;
-    }
-    .demo-tab h3 {
-      font-size: 15px;
-      font-weight: 650;
-      color: var(--fg);
-    }
-    .demo-tab p {
-      font-size: 13px;
-      color: var(--sub);
-      line-height: 1.55;
-      padding-left: 34px;
+    .story-rail-fill {
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #2563eb 0%, #0ea5e9 100%);
+      border-radius: 99px;
+      transition: height 0.12s linear;
     }
 
-    .demo-stage {
-      background: linear-gradient(180deg, #eff4fb 0%, #f8fafc 100%);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 18px;
+    .story-step {
+      min-height: 62vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
-      min-height: 520px;
+      padding: 36px 0;
+      opacity: 0.24;
+      transform: translateY(16px);
+      transition: opacity 0.55s var(--ease-apple), transform 0.55s var(--ease-apple);
+      cursor: pointer;
+    }
+    .story-step.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .story-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .story-step h3 {
+      font-size: clamp(22px, 2.5vw, 28px);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      margin-bottom: 14px;
+      color: var(--fg);
+    }
+    .story-step p {
+      font-size: 15.5px;
+      color: var(--sub);
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+    .story-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .story-tags span {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.14);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    /* Inline image only visible on mobile */
+    .mobile-media {
+      display: none;
+      margin-top: 20px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #eff4fb;
+      border: 1px solid var(--line);
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .mobile-media img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* Right sticky glass stage */
+    .story-stage-col {
+      position: sticky;
+      top: 92px;
+    }
+    .story-stage {
+      height: min(620px, calc(100vh - 128px));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(239, 244, 251, 0.95) 100%);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 26px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage-viewport {
+      flex: 1;
       position: relative;
       overflow: hidden;
     }
-    .demo-stage img {
+    .stage-slide {
+      position: absolute;
+      inset: 22px 22px 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(28px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.55s var(--ease-apple), transform 0.65s var(--ease-apple);
+      will-change: opacity, transform;
+    }
+    .stage-slide.prev {
+      opacity: 0;
+      transform: translateY(-22px) scale(0.97);
+    }
+    .stage-slide.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .stage-slide img {
       max-width: 100%;
-      max-height: 490px;
+      max-height: 100%;
       width: auto;
       height: auto;
-      border-radius: 12px;
-      box-shadow: var(--shadow-md);
+      border-radius: 14px;
+      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.16);
       cursor: zoom-in;
-      transition: opacity 0.2s ease;
       display: block;
     }
-    .stage-caption {
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--muted);
-      display: inline-flex;
+
+    .stage-bar {
+      height: 52px;
+      padding: 0 22px;
+      border-top: 1px solid rgba(226, 232, 240, 0.8);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stage-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      border: 0;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-apple);
+      padding: 0;
+    }
+    .stage-dot.active {
+      width: 24px;
+      background: var(--accent);
+    }
+    .stage-label {
+      font-size: 13px;
+      color: var(--sub);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-hint {
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
     }
 
-    /* Feature Bento Grid */
+    /* Feature Bento Grid with scroll reveal */
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -348,59 +460,75 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 26px;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      opacity: 0;
+      transform: translateY(26px);
+      transition:
+        opacity 0.65s var(--ease-apple),
+        transform 0.65s var(--ease-apple),
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
     }
-    .card:hover {
-      transform: translateY(-2px);
+    .card.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .card.in-view:hover {
+      transform: translateY(-3px);
       box-shadow: var(--shadow-md);
       border-color: #cbd5e1;
     }
     .card-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       background: var(--accent-soft);
       color: var(--accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .card-icon svg { width: 20px; height: 20px; }
     .card h3 {
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 650;
       margin-bottom: 8px;
       color: var(--fg);
     }
     .card p {
-      font-size: 13.8px;
+      font-size: 14px;
       color: var(--sub);
-      line-height: 1.65;
+      line-height: 1.68;
     }
 
     /* Bottom CTA */
     .cta-box {
-      margin-top: 16px;
       background: linear-gradient(135deg, #1e40af 0%, #2563eb 55%, #0284c7 100%);
-      border-radius: 22px;
-      padding: 44px 32px;
+      border-radius: 24px;
+      padding: 52px 32px;
       text-align: center;
       color: #fff;
-      box-shadow: 0 20px 40px -12px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 24px 48px -12px rgba(37, 99, 235, 0.36);
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s var(--ease-apple), transform 0.7s var(--ease-apple);
+    }
+    .cta-box.in-view {
+      opacity: 1;
+      transform: translateY(0);
     }
     .cta-box h2 {
-      font-size: 26px;
+      font-size: clamp(24px, 3vw, 30px);
       font-weight: 750;
       margin-bottom: 10px;
       letter-spacing: -0.015em;
     }
     .cta-box p {
-      color: rgba(255, 255, 255, 0.86);
-      font-size: 15px;
-      margin-bottom: 26px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15.5px;
+      margin-bottom: 28px;
     }
     .btn-white {
       background: #fff;
@@ -409,7 +537,7 @@
     }
     .btn-white:hover {
       background: #f8fafc;
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
     .btn-ghost {
       background: rgba(255, 255, 255, 0.14);
@@ -417,13 +545,13 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
     }
     .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-2px);
     }
 
     /* Footer */
     footer {
-      padding: 36px 0 48px;
+      padding: 32px 0 48px;
       color: var(--muted);
       font-size: 13.5px;
     }
@@ -447,8 +575,8 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -464,19 +592,35 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
     }
 
-    @media (max-width: 880px) {
-      .showcase { grid-template-columns: 1fr; }
-      .demo-tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
-      .demo-stage { min-height: 360px; }
+    @media (max-width: 900px) {
+      .story-wrap { grid-template-columns: 1fr; gap: 0; }
+      .story-stage-col { display: none; }
+      .story-rail-wrap { padding-left: 0; }
+      .story-rail-bg { display: none; }
+      .story-step {
+        min-height: auto;
+        padding: 28px 0;
+        opacity: 1;
+        transform: none;
+        cursor: default;
+      }
+      .mobile-media { display: block; }
       .grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 600px) {
       .nav-links a:not(.nav-cta) { display: none; }
-      .hero { padding: 52px 0 36px; }
-      .demo-tabs { grid-template-columns: 1fr; }
+      .hero { padding: 56px 0 40px; }
       .grid { grid-template-columns: 1fr; }
       .foot { justify-content: center; text-align: center; }
       .foot a { margin: 0 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-anim, .card, .cta-box, .story-step, .stage-slide {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -495,7 +639,7 @@
         <span>快速访问</span>
       </a>
       <nav class="nav-links">
-        <a href="#demos">功能演示</a>
+        <a href="#demos">核心场景</a>
         <a href="#features">核心模块</a>
         <a href="https://github.com/stevenmillan682-cloud/quick-access" target="_blank" rel="noopener">GitHub</a>
         <a class="nav-cta" href="https://github.com/stevenmillan682-cloud/quick-access/releases/download/v1.9.3/QuickAccess_v1.9.3.exe">下载 v1.9.3</a>
@@ -506,15 +650,15 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="badge-pill">
+        <div class="badge-pill hero-anim">
           <span class="badge-dot"></span>
           <span>v1.9.3 · Windows 10 / 11 · MIT 开源</span>
         </div>
-        <h1>桌面上的<span>文件快捷入口</span></h1>
-        <p>
+        <h1 class="hero-anim d2">桌面上的<span>文件快捷入口</span></h1>
+        <p class="hero-anim d3">
           只有 350 KB 的单文件桌面悬浮球与快捷面板。把常用文件拖进来固定、自动盯住微信与企业微信新收到的文件、拼音首字母秒搜本机文件，鼠标一停就能预览正文与 PDF。
         </p>
-        <div class="actions">
+        <div class="actions hero-anim d4">
           <a class="btn btn-primary" href="https://github.com/stevenmillan682-cloud/quick-access/releases/download/v1.9.3/QuickAccess_v1.9.3.exe">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             立即下载 QuickAccess_v1.9.3.exe
@@ -524,7 +668,7 @@
             查看 GitHub 源码
           </a>
         </div>
-        <div class="meta-strip">
+        <div class="meta-strip hero-anim d5">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>350 KB 绿色单文件</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>零外部依赖 · 双击即用</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>全本地运行 · 不联网</span>
@@ -533,51 +677,94 @@
       </div>
     </section>
 
+    <!-- Apple-style Scrollytelling -->
     <section id="demos" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>核心场景一览</h2>
-          <p>点击左侧切换不同场景，点击右侧动图可放大查看</p>
+          <h2>向下滚动，看它如何工作</h2>
+          <p>四大日常高频场景，跟着页面滚动自动切换演示</p>
         </div>
 
-        <div class="showcase">
-          <div class="demo-tabs" role="tablist">
-            <button class="demo-tab active" data-src="demo-ball-pin.gif" data-cap="拖拽文件或文件夹到面板即可固定，点悬浮球随时收起" role="tab" aria-selected="true">
-              <div class="demo-tab-top">
-                <span class="demo-num">1</span>
-                <h3>悬浮球展开与拖拽固定</h3>
-              </div>
-              <p>平时安静停靠桌面边缘，点一下滑出面板，把常用文档或项目文件夹直接拖进去固定。</p>
-            </button>
+        <div class="story-wrap" id="storyWrap">
+          <div class="story-rail-wrap">
+            <div class="story-rail-bg"><div class="story-rail-fill" id="railFill"></div></div>
 
-            <button class="demo-tab" data-src="demo-receive.gif" data-cap="自动识别新收文件并弹出卡片提醒，底栏可一键切换按收到/修改时间排序" role="tab" aria-selected="false">
-              <div class="demo-tab-top">
-                <span class="demo-num">2</span>
-                <h3>收到文件提醒与排序</h3>
+            <article class="story-step active" data-index="0">
+              <div class="story-eyebrow">01 / 悬浮球与固定</div>
+              <h3>随手一拖，常用文件就在手边</h3>
+              <p>平时是一颗安静停靠在屏幕边缘的悬浮球，点一下丝滑展开面板；把文档或项目文件夹直接拖进去就能固定，用完点一下或点别处自动收起。</p>
+              <div class="story-tags">
+                <span>拖拽即固定</span>
+                <span>图钉常驻面板</span>
+                <span>淡入滑动动效</span>
               </div>
-              <p>自动监视微信、企业微信和下载目录，命中关键词弹窗提醒，底栏自由切换排序方式。</p>
-            </button>
+              <div class="mobile-media"><img src="demo-ball-pin.gif" alt="悬浮球展开与拖拽固定" /></div>
+            </article>
 
-            <button class="demo-tab" data-src="demo-taskbar.gif" data-cap="右键悬浮球选择「缩到任务栏」，面板从任务栏上方直接弹出" role="tab" aria-selected="false">
-              <div class="demo-tab-top">
-                <span class="demo-num">3</span>
-                <h3>右键缩到任务栏模式</h3>
+            <article class="story-step" data-index="1">
+              <div class="story-eyebrow">02 / 收到文件与排序</div>
+              <h3>微信和企微新文件，不再翻聊天记录</h3>
+              <p>自动发现本机微信、企业微信与下载目录。新文件到达时悬浮球亮起红点并弹出提醒卡片，按关键词和指定人筛出重点；底栏一键切换「按收到时间」或「按修改时间」排序。</p>
+              <div class="story-tags">
+                <span>关键词 / 按人关注</span>
+                <span>收到 / 修改时间排序</span>
+                <span>一键解压 zip</span>
               </div>
-              <p>不想在桌面留悬浮球？右键一键嵌入 Windows 任务栏，点击直接从下方展开面板。</p>
-            </button>
+              <div class="mobile-media"><img src="demo-receive.gif" alt="收到文件提醒与排序" /></div>
+            </article>
 
-            <button class="demo-tab" data-src="demo-search-preview.gif" data-cap="输入拼音首字母秒搜本机文件，鼠标停留即可预览 Markdown 正文与 PDF 页面" role="tab" aria-selected="false">
-              <div class="demo-tab-top">
-                <span class="demo-num">4</span>
-                <h3>拼音全局搜索与文件预览</h3>
+            <article class="story-step" data-index="2">
+              <div class="story-eyebrow">03 / 任务栏模式</div>
+              <h3>右键一下，安静嵌入任务栏</h3>
+              <p>不习惯桌面留悬浮球？右键悬浮球选择「缩到任务栏」，立刻变成与 Windows 任务栏融为一体的紧凑按钮，随时点击从下方弹出面板，零干扰。</p>
+              <div class="story-tags">
+                <span>悬浮球 / 任务栏双形态</span>
+                <span>自动适配任务栏底色</span>
+                <span>随时一键切回</span>
               </div>
-              <p>输入拼音首字母（支持多音字）即时检索，鼠标悬停即可预览 Markdown、Office 与真实 PDF 页面。</p>
-            </button>
+              <div class="mobile-media"><img src="demo-taskbar.gif" alt="右键缩到任务栏模式" /></div>
+            </article>
+
+            <article class="story-step" data-index="3">
+              <div class="story-eyebrow">04 / 全局搜索与预览</div>
+              <h3>拼音首字母秒搜，鼠标一停即看全文</h3>
+              <p>在搜索框敲拼音首字母（支持多音字），全盘工作目录秒出结果，新建、改名、删除实时同步；鼠标停在任意一行，旁边弹出零依赖预览窗，直接看 Markdown 正文与真实 PDF 页面。</p>
+              <div class="story-tags">
+                <span>拼音首字母检索</span>
+                <span>Markdown / Office 正文</span>
+                <span>内置 PDF 翻页预览</span>
+              </div>
+              <div class="mobile-media"><img src="demo-search-preview.gif" alt="拼音全局搜索与文件预览" /></div>
+            </article>
           </div>
 
-          <div class="demo-stage">
-            <img id="stageImg" src="demo-ball-pin.gif" alt="快速访问功能演示" />
-            <div class="stage-caption" id="stageCap">拖拽文件或文件夹到面板即可固定，点悬浮球随时收起</div>
+          <div class="story-stage-col">
+            <div class="story-stage">
+              <div class="stage-viewport">
+                <div class="stage-slide active" data-index="0">
+                  <img src="demo-ball-pin.gif" alt="悬浮球展开与拖拽固定" />
+                </div>
+                <div class="stage-slide" data-index="1">
+                  <img src="demo-receive.gif" alt="收到文件提醒与排序" />
+                </div>
+                <div class="stage-slide" data-index="2">
+                  <img src="demo-taskbar.gif" alt="右键缩到任务栏模式" />
+                </div>
+                <div class="stage-slide" data-index="3">
+                  <img src="demo-search-preview.gif" alt="拼音全局搜索与文件预览" />
+                </div>
+              </div>
+              <div class="stage-bar">
+                <div class="stage-dots">
+                  <button class="stage-dot active" data-index="0" aria-label="场景 1"></button>
+                  <button class="stage-dot" data-index="1" aria-label="场景 2"></button>
+                  <button class="stage-dot" data-index="2" aria-label="场景 3"></button>
+                  <button class="stage-dot" data-index="3" aria-label="场景 4"></button>
+                </div>
+                <div class="stage-label" id="stageLabel">01 · 悬浮球展开与拖拽固定</div>
+                <div class="stage-hint">点击动图放大</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -591,7 +778,7 @@
         </div>
 
         <div class="grid">
-          <div class="card">
+          <div class="card reveal">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
             </div>
@@ -599,7 +786,7 @@
             <p>指定项目总目录，自动按近期活跃度排列项目，展开直达子文件；新移入或生成的文件在「新增」页签单独提醒。</p>
           </div>
 
-          <div class="card">
+          <div class="card reveal">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             </div>
@@ -607,7 +794,7 @@
             <p>按文件类型、关键词与指定人规则筛出重要文件，支持排除不想看的目录，压缩包支持一键解压到当前位置。</p>
           </div>
 
-          <div class="card">
+          <div class="card reveal">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </div>
@@ -615,7 +802,7 @@
             <p>自建轻量文件索引，支持中文拼音首字母与多词组合搜索，文件新建、改名、删除秒级同步。</p>
           </div>
 
-          <div class="card">
+          <div class="card reveal">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </div>
@@ -623,7 +810,7 @@
             <p>PDF 调用 Windows 内置渲染引擎真实翻页，Office/文本直接看正文，压缩包与文件夹以清单方式快速浏览。</p>
           </div>
 
-          <div class="card">
+          <div class="card reveal">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             </div>
@@ -631,7 +818,7 @@
             <p>在任意软件的「打开 / 另存为」对话框弹出时，点一下资源管理器窗口即可自动切到该目录，告别层层翻找。</p>
           </div>
 
-          <div class="card">
+          <div class="card reveal">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
             </div>
@@ -644,7 +831,7 @@
 
     <section class="section" style="padding-top: 8px;">
       <div class="container">
-        <div class="cta-box">
+        <div class="cta-box reveal">
           <h2>马上试试，双击即可运行</h2>
           <p>适用于 Windows 10 / 11，完全免费开源，也可下载源码自行编译与定制。</p>
           <div class="actions" style="margin-bottom: 0;">
@@ -673,35 +860,116 @@
 
   <script>
     (function () {
-      var tabs = document.querySelectorAll('.demo-tab');
-      var img = document.getElementById('stageImg');
-      var cap = document.getElementById('stageCap');
-      var lb = document.getElementById('lightbox');
-      var lbImg = document.getElementById('lightboxImg');
+      var steps = Array.prototype.slice.call(document.querySelectorAll('.story-step'));
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.stage-slide'));
+      var dots = Array.prototype.slice.call(document.querySelectorAll('.stage-dot'));
+      var labelEl = document.getElementById('stageLabel');
+      var railFill = document.getElementById('railFill');
+      var storyWrap = document.getElementById('storyWrap');
+      var labels = [
+        '01 · 悬浮球展开与拖拽固定',
+        '02 · 收到文件提醒与排序切换',
+        '03 · 右键缩到任务栏模式',
+        '04 · 拼音全局搜索与 MD / PDF 预览'
+      ];
+      var activeIdx = 0;
 
-      tabs.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          tabs.forEach(function (t) {
-            t.classList.remove('active');
-            t.setAttribute('aria-selected', 'false');
+      function setActive(idx) {
+        if (idx === activeIdx) return;
+        activeIdx = idx;
+        steps.forEach(function (el, i) {
+          el.classList.toggle('active', i === idx);
+        });
+        slides.forEach(function (el, i) {
+          el.classList.remove('active', 'prev');
+          if (i === idx) el.classList.add('active');
+          else if (i < idx) el.classList.add('prev');
+        });
+        dots.forEach(function (el, i) {
+          el.classList.toggle('active', i === idx);
+        });
+        if (labelEl) labelEl.textContent = labels[idx] || '';
+      }
+
+      // Scroll-driven active chapter & progress rail (smooth Apple-style trigger at viewport center)
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          if (window.innerWidth <= 900) return;
+          var mid = window.innerHeight * 0.48;
+          var best = 0;
+          var bestDist = Infinity;
+          steps.forEach(function (step, i) {
+            var r = step.getBoundingClientRect();
+            var center = r.top + r.height / 2;
+            var dist = Math.abs(center - mid);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = i;
+            }
           });
-          btn.classList.add('active');
-          btn.setAttribute('aria-selected', 'true');
-          img.style.opacity = '0.25';
-          var nextSrc = btn.getAttribute('data-src');
-          var nextCap = btn.getAttribute('data-cap');
-          setTimeout(function () {
-            img.src = nextSrc;
-            cap.textContent = nextCap;
-            img.style.opacity = '1';
-          }, 120);
+          setActive(best);
+
+          if (storyWrap && railFill) {
+            var wr = storyWrap.getBoundingClientRect();
+            var total = Math.max(1, wr.height - window.innerHeight * 0.55);
+            var prog = Math.min(1, Math.max(0, (window.innerHeight * 0.35 - wr.top) / total));
+            railFill.style.height = (prog * 100).toFixed(1) + '%';
+          }
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      onScroll();
+
+      // Click chapter or dot to scroll smoothly to that scene
+      function scrollToScene(idx) {
+        if (!steps[idx]) return;
+        steps[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setActive(idx);
+      }
+      steps.forEach(function (step, i) {
+        step.addEventListener('click', function () {
+          if (window.innerWidth > 900) scrollToScene(i);
         });
       });
+      dots.forEach(function (dot, i) {
+        dot.addEventListener('click', function () { scrollToScene(i); });
+      });
 
-      img.addEventListener('click', function () {
-        lbImg.src = img.src;
-        lb.classList.add('open');
-        lb.setAttribute('aria-hidden', 'false');
+      // Scroll reveal for feature cards & bottom CTA
+      var reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var el = entry.target;
+              if (el.classList.contains('card')) {
+                var idx = Array.prototype.indexOf.call(el.parentNode.children, el);
+                el.style.transitionDelay = ((idx % 3) * 70) + 'ms';
+              }
+              el.classList.add('in-view');
+              io.unobserve(el);
+            }
+          });
+        }, { threshold: 0.14 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('in-view'); });
+      }
+
+      // Lightbox on stage images
+      var lb = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lightboxImg');
+      document.querySelectorAll('.stage-slide img, .mobile-media img').forEach(function (img) {
+        img.addEventListener('click', function () {
+          lbImg.src = img.src;
+          lb.classList.add('open');
+          lb.setAttribute('aria-hidden', 'false');
+        });
       });
       lb.addEventListener('click', function () {
         lb.classList.remove('open');
